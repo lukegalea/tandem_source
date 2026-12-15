@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: mix check (Elixir ${{ matrix.elixir }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The oldest Elixir `mix.exs` allows, and the newest.
+          - elixir: "1.18"
+            otp: "27"
+          - elixir: "1.20"
+            otp: "27"
+    env:
+      MIX_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          elixir-version: ${{ matrix.elixir }}
+          otp-version: ${{ matrix.otp }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            deps
+            _build
+          key: ${{ runner.os }}-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.elixir }}-${{ matrix.otp }}-
+      - run: mix deps.get
+      # The same alias `devenv shell -- check` runs: format, a forced compile
+      # with warnings as errors, credo --strict, tests, dialyzer, docs.
+      - run: mix check
+
+  # Real pump data must never be committed. The fixtures are synthetic, so a
+  # file that looks like a saved response is a mistake.
+  no-pump-data:
+    name: no real pump data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse saved responses
+        run: |
+          set -eu
+          if git ls-files | grep -E '(\.snapshot\.json$|^snapshots/|pump[_-]?logs.*\.json$)'; then
+            echo "A saved pump response is tracked. Remove it and rewrite history if it holds real data."
+            exit 1
+          fi

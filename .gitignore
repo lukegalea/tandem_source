@@ -1,0 +1,21 @@
+/_build
+/deps
+/doc
+/cover
+erl_crash.dump
+*.beam
+/tmp
+
+# Real pump data must never be committed. Fixtures in this repository are
+# synthetic; anything captured from a real account stays out of git.
+*.snapshot.json
+/snapshots/
+.env
+.env.*
+
+# devenv: the nix-managed dev environment and its generated git hook config
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+.direnv
+.pre-commit-config.yaml
