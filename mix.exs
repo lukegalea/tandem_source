@@ -39,7 +39,7 @@ defmodule TandemSource.MixProject do
     [
       {:req, "~> 0.5"},
       {:jose, "~> 1.11"},
-      {:decimal, "~> 2.0"},
+      {:decimal, "~> 3.2"},
       # Tooling and test doubles only: nothing here reaches a consumer.
       {:plug, "~> 1.16", only: :test},
       {:tz, "~> 0.28", only: :test},
